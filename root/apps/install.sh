@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 
+# Several installers place their binaries in ~/.local/bin, which is only on the PATH of interactive shells
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
+
 sudo mkdir -p /apps/installed
 sudo chmod 777 /apps/installed
 

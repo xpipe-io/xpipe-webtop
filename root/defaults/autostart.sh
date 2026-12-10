@@ -46,7 +46,8 @@ elif [[ ! -f $SECOND_INIT_FILE ]]; then
   touch $SECOND_INIT_FILE
 fi
 
-if command -V $XPIPE_PACKAGE; then
+# A mounted dev repository always takes precedence over an installed release
+if [[ ! -d "$HOME/xpipe-dev" ]] && command -V $XPIPE_PACKAGE; then
   $XPIPE_PACKAGE open
 else
   nohup alacritty --hold -T "XPipe install" -e bash -c "/defaults/xpipe_install.sh && $XPIPE_PACKAGE open" </dev/null &>/dev/null & disown

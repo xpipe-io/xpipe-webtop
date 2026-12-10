@@ -10,6 +10,6 @@ echo -e 'Types: deb\nURIs: https://download.vscodium.com/debs\nSuites: vscodium\
 sudo apt update && sudo apt install -y codium
 
 sudo rm -f /usr/bin/codium
-echo -e '#!/bin/bash\nDONT_PROMPT_WSL_INSTALL=No_Prompt_please /usr/share/codium/bin/codium --no-sandbox --user-data-dir=~/.vscodium "$@"' | sudo tee /usr/bin/codium
+echo -e '#!/bin/bash\nDONT_PROMPT_WSL_INSTALL=No_Prompt_please /usr/share/codium/bin/codium --no-sandbox --user-data-dir="$HOME/.vscodium" "$@"' | sudo tee /usr/bin/codium
 sudo chmod a+x /usr/bin/codium
 codium --version

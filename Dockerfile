@@ -46,8 +46,9 @@ EXPOSE 3001
 # JDWP debugger
 EXPOSE 7857
 
-# API port
+# API port (21722 for PTB builds)
 EXPOSE 21721
+EXPOSE 21722
 
 # prevent Ubuntu's firefox stub from being installed
 COPY /root/etc/apt/preferences.d/firefox-no-snap /etc/apt/preferences.d/firefox-no-snap
@@ -86,7 +87,6 @@ RUN  echo "**** install base packages ****" && \
     htop \
     kdialog \
     kfind \
-    khotkeys \
     ksystemstats \
     kio-extras \
     kwin-addons \
@@ -164,7 +164,7 @@ RUN  echo "**** install tool packages ****" && \
  rm -rf /var/lib/apt/lists/*
 
 RUN echo "**** kde tweaks ****" && \
-    setcap -r /usr/bin/kwin_wayland
+    (setcap -r /usr/bin/kwin_wayland || true)
 
 RUN echo "**** use bash for sh ****" && \
     ln -s -f /usr/bin/bash /usr/bin/sh

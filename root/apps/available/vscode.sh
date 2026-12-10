@@ -10,6 +10,6 @@ sudo apt update
 sudo apt install --no-install-recommends -qqy code
 
 sudo rm -f /usr/bin/code
-echo -e '#!/bin/bash\nDONT_PROMPT_WSL_INSTALL=No_Prompt_please /usr/share/code/bin/code --no-sandbox --user-data-dir=~/.vscode "$@"' | sudo tee /usr/bin/code
+echo -e '#!/bin/bash\nDONT_PROMPT_WSL_INSTALL=No_Prompt_please /usr/share/code/bin/code --no-sandbox --user-data-dir="$HOME/.vscode" "$@"' | sudo tee /usr/bin/code
 sudo chmod a+x /usr/bin/code
 code --version

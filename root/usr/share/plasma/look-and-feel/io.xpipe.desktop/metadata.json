@@ -17,5 +17,6 @@
         "Version": "2.0",
         "Website": "https://xpipe.io"
     },
+    "KPackageStructure": "Plasma/LookAndFeel",
     "X-Plasma-MainScript": "defaults"
 }

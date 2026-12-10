@@ -1,8 +1,13 @@
 #!/bin/bash
 
-if [[ -d $HOME/xpipe-dev ]]; then
-   sudo apt update
+sudo apt update
 
+# The variable is always set by the image, but empty if no VPN is configured
+if [[ -n "$XPIPE_VPN" ]]; then
+  /apps/install.sh "$XPIPE_VPN"
+fi
+
+if [[ -d $HOME/xpipe-dev ]]; then
    # Install required production build for dev build
    if [[ ! -f $HOME/xpipe-dev/private_files.txt ]]; then
     wget -qO- https://xpipe.io/signatures/0xDD3E0AD0.gpg > xpipe.gpg
@@ -28,10 +33,6 @@ if [[ -d $HOME/xpipe-dev ]]; then
    # $HOME/xpipe-dev/gradlew clean distAndInstall
    # sudo apt install $HOME/xpipe-dev/dist/build/dist/artifacts/xpipe-installer-linux-x86_64.deb
 else
-  sudo apt update
-  if [[ -v XPIPE_VPN ]]; then
-    /apps/install.sh "$XPIPE_VPN"
-  fi
   wget -qO- https://xpipe.io/signatures/0xDD3E0AD0.gpg > xpipe.gpg
   sudo install -D -o root -g root -m 644 xpipe.gpg /etc/apt/keyrings/xpipe.gpg
   rm xpipe.gpg

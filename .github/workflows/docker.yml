@@ -10,8 +10,13 @@ env:
 
 jobs:
   test-image:
-    runs-on: ubuntu-latest
     if: contains(github.event.head_commit.message, '[release]') || contains(github.event.head_commit.message, '[stage]')
+    strategy:
+      fail-fast: false
+      matrix:
+        # Test every architecture that gets published: releases are multi-arch, stage builds are amd64 only
+        runner: ${{ fromJSON(contains(github.event.head_commit.message, '[release]') && '["ubuntu-latest", "ubuntu-24.04-arm"]' || '["ubuntu-latest"]') }}
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
     steps:
@@ -22,7 +27,8 @@ jobs:
         uses: docker/setup-buildx-action@v4
       - name: Build
         run: |
-          docker build -t xpipe-webtop-test .
+          XPIPE_PACKAGE=${{ contains(github.event.head_commit.message, '[release]') == true && 'xpipe' || 'xpipe-ptb' }}
+          docker build --build-arg "XPIPE_PACKAGE=$XPIPE_PACKAGE" -t xpipe-webtop-test .
       - name: Test
         run: |
           docker run --rm -u abc --entrypoint bash xpipe-webtop-test -l -c /apps/test.sh

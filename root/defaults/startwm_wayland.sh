@@ -20,6 +20,6 @@ dbus-run-session bash -l -c '
 
     WAYLAND_DISPLAY=wayland-0 plasmashell
     kill $KWIN_PID
-' > /dev/null 2>&1
+' > "$HOME/webtop-session.log" 2>&1
 
 sleep 5

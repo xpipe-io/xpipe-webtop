@@ -64,11 +64,11 @@ You can run the tests to check if all packages install correctly with
 
 ```bash
 docker build -t xpipe-webtop-test . 
-docker run --rm --entrypoint bash xpipe-webtop-test -l -c /apps/test.sh
+docker run --rm -u abc --entrypoint bash xpipe-webtop-test -l -c /apps/test.sh
 ```
 
 To only test a single application install, you can pass the script file name with
 
 ```bash
-docker run --rm --entrypoint bash xpipe-webtop-test -l -c "/apps/test.sh 1password"
+docker run --rm -u abc --entrypoint bash xpipe-webtop-test -l -c "/apps/test.sh 1password"
 ```

@@ -3,7 +3,7 @@
 kwriteconfig6 --file $HOME/.config/kwinrc --group Input --key TabletMode on
 
 kwriteconfig6 --file $HOME/.config/plasma-org.kde.plasma.desktop-appletsrc --group Containments \
-  --group 2 --group Applets --group 15 --key plugin "org.kde.plasma.marginsseperator"
+  --group 2 --group Applets --group 15 --key plugin "org.kde.plasma.marginsseparator"
 
 KWIN_RULES_FILE="$HOME/.config/kwinrulesrc"
 RULE_DESC="maximize mobile"

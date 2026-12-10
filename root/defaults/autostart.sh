@@ -17,11 +17,6 @@ SECOND_INIT_FILE="$HOME/.second-init"
 if [ ! -f $FIRST_INIT_FILE ]; then
   touch $FIRST_INIT_FILE
 
-   if [[ -v SSH_KEY ]]; then
-     mkdir -p "$HOME/.ssh"
-    echo "$SSH_KEY" >> "$HOME/.ssh/authorized_keys"
-   fi
-
   echo "fastfetch" >> $HOME/.bashrc
 
   # Fix taskmanager bar

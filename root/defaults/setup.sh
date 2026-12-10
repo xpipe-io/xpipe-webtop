@@ -22,7 +22,8 @@ if [ ! -f $HOME/.config/kscreenlockerrc ]; then
   kwriteconfig6 --file $HOME/.config/kscreenlockerrc --group Daemon --key Autolock false
 fi
 if [ ! -f $HOME/.config/kdeglobals ]; then
-  kwriteconfig6 --file $HOME/.config/kdeglobals --group KScreen --key XwaylandClientScale false
+  # XPipe reads the display scale from Xft.dpi, which KDE only sets if X11 clients scale themselves
+  kwriteconfig6 --file $HOME/.config/kdeglobals --group KScreen --key XwaylandClientsScale true
 fi
 
 if [ ! -f "$HOME/.config/konsolerc" ]; then

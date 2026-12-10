@@ -49,9 +49,6 @@ EXPOSE 7857
 # API port
 EXPOSE 21721
 
-# SSH server
-EXPOSE 21222
-
 # prevent Ubuntu's firefox stub from being installed
 COPY /root/etc/apt/preferences.d/firefox-no-snap /etc/apt/preferences.d/firefox-no-snap
 
@@ -183,10 +180,6 @@ RUN echo "**** Fix wl-clipboard ****" && \
     rm -rf /tmp/wl-clipboard_*.deb /var/lib/apt/lists/*
 
 COPY /root /
-
-RUN echo "**** Adjust sshd config ****" && \
-    sed --in-place 's/^#\?Port 22$/Port 21222/g' /etc/ssh/sshd_config && \
-    sed --in-place 's/^#\?PasswordAuthentication yes$/PasswordAuthentication no/g' /etc/ssh/sshd_config
 
 
 RUN echo "**** Write timestamp ****" && \

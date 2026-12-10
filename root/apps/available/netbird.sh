@@ -6,5 +6,10 @@ sudo apt-get update
 sudo apt-get install -y netbird
 netbird version
 
+# The package sets up and starts its own service, which does not come back after a container restart.
+# Remove it so that only the s6 service manages the daemon
+sudo netbird service stop || true
+sudo netbird service uninstall
+
 sudo touch "/etc/s6-overlay/s6-rc.d/user/contents.d/netbirdd"
 sudo s6-rc -u change netbirdd

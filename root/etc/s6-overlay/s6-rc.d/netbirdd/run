@@ -7,4 +7,19 @@ if [[ ! -e /dev/net/tun ]]; then
   exit 1
 fi
 
+# Keep the login state in the persistent home directory, otherwise it is lost when the container is recreated
+STATE_DIR="/config/.local/share/netbird"
+if [[ ! -L /var/lib/netbird ]]; then
+  mkdir -p "$(dirname "$STATE_DIR")"
+  if [[ -d "$STATE_DIR" ]]; then
+    # Prefer an already persisted state over the fresh one created by the package installation
+    rm -rf /var/lib/netbird
+  elif [[ -d /var/lib/netbird ]]; then
+    mv /var/lib/netbird "$STATE_DIR"
+  else
+    mkdir -p "$STATE_DIR"
+  fi
+  ln -s "$STATE_DIR" /var/lib/netbird
+fi
+
 exec netbird service run

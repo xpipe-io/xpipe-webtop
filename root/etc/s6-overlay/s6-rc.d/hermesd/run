@@ -1,0 +1,19 @@
+#!/usr/bin/with-contenv bash
+
+# Hermes treats every container that runs s6 as its own official image.
+# It then does not start its gateway on its own, but expects a service for it in here that it can start on demand.
+# Without that, every launch of hermes fails with a "Gateway inaccessible" error
+SCAN_DIR="/run/hermes-service"
+SERVICE_DIR="$SCAN_DIR/gateway-default"
+
+# Hermes compares its home directory against this
+printf '%s' "/config/.hermes" > /run/s6/container_environment/HERMES_HOME
+
+mkdir -p "$SERVICE_DIR"
+install -m 755 /defaults/hermes-gateway/run /defaults/hermes-gateway/finish "$SERVICE_DIR"
+# Leave the gateway stopped until hermes asks for it
+touch "$SERVICE_DIR/down"
+chown -R abc:abc "$SCAN_DIR"
+
+# Has to run as the user, hermes controls the gateway service without sudo
+exec s6-setuidgid abc s6-svscan "$SCAN_DIR"

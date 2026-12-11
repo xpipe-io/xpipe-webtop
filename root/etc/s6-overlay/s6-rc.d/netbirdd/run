@@ -22,4 +22,8 @@ if [[ ! -L /var/lib/netbird ]]; then
   ln -s "$STATE_DIR" /var/lib/netbird
 fi
 
+# The daemon assigns each profile to one user and expects the default profile to be claimed at the machine's console.
+# There is no console and only one user in here, so without this every login is refused
+export NB_DISABLE_PROFILE_OWNERSHIP=true
+
 exec netbird service run

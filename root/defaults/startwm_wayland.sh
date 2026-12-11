@@ -13,12 +13,16 @@ dbus-run-session bash -l -c '
     KWIN_PID=$!
     sleep 2
 
+    # Everything else has to connect to the nested compositor of kwin.
+    # Otherwise the windows show up fullscreen in the outer selkies compositor on top of the desktop
+    export WAYLAND_DISPLAY=wayland-0
+
     /usr/lib/$(uname -m)-linux-gnu/libexec/polkit-kde-authentication-agent-1 &
 
     # The autostart scripts are not run by KDE, so we have to do it manually
     nohup bash /defaults/autostart.sh &> $HOME/webtop-autostart.log & disown
 
-    WAYLAND_DISPLAY=wayland-0 plasmashell
+    plasmashell
     kill $KWIN_PID
 ' > "$HOME/webtop-session.log" 2>&1
 

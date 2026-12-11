@@ -1,0 +1,8 @@
+services:
+  xpipe-webtop:
+    # Required to create WireGuard interfaces
+    cap_add:
+      - NET_ADMIN
+    # Required for tunnels that route all traffic. wg-quick can not set this itself in a container
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1

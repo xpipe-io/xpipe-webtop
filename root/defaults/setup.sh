@@ -33,6 +33,19 @@ if [ ! -f "$HOME/.config/konsolerc" ]; then
   kwriteconfig6 --file $HOME/.config/konsolerc --group "Notification Messages" --key CloseSingleTab true
 fi
 
+# Show hidden files in dolphin, a lot of relevant files like ~/.ssh or ~/.kube are hidden.
+# Once the user changes the view settings, dolphin moves them from the file into an extended attribute of the
+# directory if the file system supports that. So both have to be missing to not override a choice of the user
+DOLPHIN_VIEW_DIR="$HOME/.local/share/dolphin/view_properties/global"
+DOLPHIN_VIEW_ATTRIBUTE="user.kde.fm.viewproperties#1"
+if [ ! -f "$DOLPHIN_VIEW_DIR/.directory" ] && ! getfattr -n "$DOLPHIN_VIEW_ATTRIBUTE" "$DOLPHIN_VIEW_DIR" &> /dev/null; then
+  mkdir -p "$DOLPHIN_VIEW_DIR"
+  # Dolphin discards the file if it does not contain the version
+  kwriteconfig6 --file "$DOLPHIN_VIEW_DIR/.directory" --group Dolphin --key Version 4
+  kwriteconfig6 --file "$DOLPHIN_VIEW_DIR/.directory" --group Dolphin --key Timestamp "$(date +'%Y,%-m,%-d,%-H,%-M,%-S.%3N')"
+  kwriteconfig6 --file "$DOLPHIN_VIEW_DIR/.directory" --group Settings --key HiddenFilesShown true
+fi
+
 if [ ! -f "$HOME/.config/kwalletrc" ]; then
   kwriteconfig6 --file $HOME/.config/kwalletrc --group Wallet --key Enabled false
 fi

@@ -7,5 +7,5 @@ sudo apt update
 sudo DEBIAN_FRONTEND=noninteractive apt install -y tailscale
 tailscale --version
 
-sudo touch "/etc/s6-overlay/s6-rc.d/user/contents.d/tailscaled"
-sudo s6-rc -u change tailscaled
+sudo touch "/etc/s6-overlay/s6-rc.d/user/contents.d/tailscaled" "/etc/s6-overlay/s6-rc.d/user/contents.d/tailscale-dns"
+sudo s6-rc -u change tailscaled tailscale-dns

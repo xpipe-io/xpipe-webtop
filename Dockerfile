@@ -14,7 +14,10 @@ ENV PIXELFLUX_WAYLAND=true
 ENV AUTO_GPU=true
 ENV FILE_MANAGER_PATH=/config
 ENV NO_GAMEPAD=true
+ENV NO_WEBCAM=true
 ENV START_DOCKER=false
+# The base image sets this to gtk3, which makes Qt apps load GTK and fail without a display
+ENV QT_QPA_PLATFORMTHEME=kde
 
 # From https://github.com/linuxserver/docker-baseimage-selkies?tab=readme-ov-file#selkies-application-settings
 ENV SELKIES_UI_TITLE="XPipe"
@@ -25,6 +28,8 @@ ENV SELKIES_UI_SIDEBAR_SHOW_SHARING=false
 ENV SELKIES_UI_SIDEBAR_SHOW_GAMEPADS=false
 ENV SELKIES_UI_SIDEBAR_SHOW_GAMING_MODE=false
 ENV SELKIES_MICROPHONE_ENABLED=false
+ENV SELKIES_WEBCAM_ENABLED=false
+ENV SELKIES_UI_SIDEBAR_SHOW_WEBCAM=false
 ENV SELKIES_GAMEPAD_ENABLED=false
 ENV SELKIES_COMMAND_ENABLED=false
 ENV SELKIES_ENABLE_SHARING=false
@@ -64,6 +69,7 @@ RUN  echo "**** install base packages ****" && \
     bash-completion \
     kscreen \
     at-spi2-core \
+    attr \
     net-tools \
     dnsutils \
     iputils-ping \
@@ -115,7 +121,7 @@ RUN  echo "**** install base packages ****" && \
     fonts-noto \
     fonts-noto-cjk \
     systemsettings && \
- apt-get remove -y plasma-welcome docker-ce docker-buildx-plugin docker-ce-cli docker-compose-plugin && \
+ apt-get remove -y plasma-welcome && \
  apt-get autoclean && \
  apt-get autoremove -y && \
  rm -rf \

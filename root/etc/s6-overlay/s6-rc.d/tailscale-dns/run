@@ -1,0 +1,26 @@
+#!/usr/bin/with-contenv bash
+
+# Without a tun device, connections to tailnet devices are routed through tailscale on the docker host.
+# The short device names then only resolve if the domain of the tailnet is on the DNS search list of the container.
+# Docker only takes that over from Linux hosts, so on other hosts the names do not resolve.
+# The tailnet is only known after the login and can change later on, so this has to keep checking
+
+RESOLV_CONF="/etc/resolv.conf"
+MARKER="# Added to resolve tailscale device names"
+
+while true; do
+  DOMAIN="$(tailscale status --json --peers=false 2>/dev/null | jq -r '.CurrentTailnet.MagicDNSSuffix // empty' 2>/dev/null)"
+  # Only the last search line is used by the resolver
+  SEARCH="$(awk '$1 == "search" { $1 = ""; domains = $0 } END { print domains }' "$RESOLV_CONF")"
+
+  if [[ "$DOMAIN" =~ ^[a-zA-Z0-9.-]+$ && " $SEARCH " != *" $DOMAIN "* ]]; then
+    # Drop the entry of a previous tailnet and keep the search domains that docker has set
+    BASE="$(sed "/^$MARKER\$/,+1d" "$RESOLV_CONF")"
+    OTHER="$(awk '$1 == "search" { $1 = ""; domains = $0 } END { print domains }' <<< "$BASE")"
+    # The file is a bind mount of docker, it can only be written in place
+    printf '%s\n%s\nsearch %s%s\n' "$BASE" "$MARKER" "$DOMAIN" "$OTHER" > "$RESOLV_CONF"
+    echo "Added tailnet domain $DOMAIN to the DNS search list"
+  fi
+
+  sleep 10
+done

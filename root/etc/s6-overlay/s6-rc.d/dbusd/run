@@ -1,0 +1,6 @@
+#!/usr/bin/with-contenv bash
+
+# The base image only provides a private bus inside of the desktop session.
+# System services like polkit and packagekit need the regular system bus
+mkdir -p /run/dbus
+exec dbus-daemon --system --nofork --nopidfile --nosyslog

@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+
+# Minimal replacement of resolvconf for wg-quick, which requires it for configurations with a DNS entry.
+# Ubuntu only provides resolvconf through systemd-resolved, which does not work in a container.
+# Supports what wg-quick calls:
+#   -a <interface>   Use the DNS configuration passed via stdin while the interface exists
+#   -d <interface>   Drop the DNS configuration of the interface
+#   -l <interface>   Print the DNS configuration of the interface
+# And in addition:
+#   --cleanup        Drop the DNS configurations of interfaces that no longer exist
+
+set -e
+
+RESOLV_CONF="/etc/resolv.conf"
+STATE_DIR="/run/resolvconf"
+ORIGINAL="$STATE_DIR/original"
+mkdir -p "$STATE_DIR/interfaces"
+
+apply() {
+  # An interface can vanish without wg-quick being involved, e.g. when the container is restarted.
+  # Its DNS servers are then usually not reachable anymore
+  for FILE in "$STATE_DIR/interfaces"/*; do
+    if [[ -e "$FILE" ]] && ! ip link show dev "$(basename "$FILE")" &> /dev/null; then
+      rm -f "$FILE"
+    fi
+  done
+
+  # The file is a bind mount of docker, it can only be written in place
+  LATEST="$(ls -t "$STATE_DIR/interfaces" | head -n 1)"
+  if [[ -n "$LATEST" ]]; then
+    cat "$STATE_DIR/interfaces/$LATEST" > "$RESOLV_CONF"
+  elif [[ -f "$ORIGINAL" ]]; then
+    cat "$ORIGINAL" > "$RESOLV_CONF"
+    rm -f "$ORIGINAL"
+  fi
+}
+
+case "$1" in
+  -a)
+    if [[ ! -f "$ORIGINAL" ]]; then
+      cp "$RESOLV_CONF" "$ORIGINAL"
+    fi
+    cat > "$STATE_DIR/interfaces/$2"
+    apply
+    ;;
+  -d)
+    rm -f "$STATE_DIR/interfaces/$2"
+    apply
+    ;;
+  -l)
+    cat "$STATE_DIR/interfaces/$2"
+    ;;
+  --cleanup)
+    apply
+    ;;
+  *)
+    echo "Unsupported arguments: $*" >&2
+    exit 1
+    ;;
+esac

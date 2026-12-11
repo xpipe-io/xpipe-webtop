@@ -2,8 +2,8 @@
 
 sudo apt update
 
-# The variable is always set by the image, but empty if no VPN is configured
-if [[ -n "$XPIPE_VPN" ]]; then
+# The variable is always set by the image, but empty if no VPN is configured. The docs use none for that
+if [[ -n "$XPIPE_VPN" && "$XPIPE_VPN" != "none" ]]; then
   /apps/install.sh "$XPIPE_VPN"
 fi
 

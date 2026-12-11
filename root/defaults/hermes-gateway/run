@@ -1,0 +1,16 @@
+#!/usr/bin/with-contenv bash
+
+# The gateway of hermes, started on demand by hermes itself. See the hermesd service
+
+export HOME=/config
+cd "$HOME"
+
+# The gateway runs the tools of the agent, so give it the same environment as a terminal in the desktop session
+. /defaults/environment.sh
+export PATH="$HOME/.local/bin:$PATH"
+
+# Tell the gateway that it is already supervised, otherwise it hands itself over to this service again
+export HERMES_S6_SUPERVISED_CHILD=1
+export HERMES_SUPERVISED_CHILD=1
+
+exec hermes gateway run --replace
